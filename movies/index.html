@@ -52,7 +52,7 @@ button:hover{color:var(--ink);background:#ffffff14}button:disabled{opacity:.45;c
 .wall small{color:var(--soft);font-size:14px;margin-top:3px}.wall small,.wall em{position:relative;z-index:1;display:block;font-style:normal}
 </style>
 <section id="start">
- <div class="open"><div><h1 class="d">2026 film ranking</h1><p>49 films from 2026, two at a time. Pick the one you like more and your list builds itself.</p><div class="two"><button class="main" id="go">Start ranking</button><button class="alt" id="toosc">Oscar race</button></div></div><div id="fan" aria-hidden="true"></div></div>
+ <div class="open"><div><h1 class="d">2026 film ranking</h1><p>Rank your top 20 films of the year</p><div class="two"><button class="main" id="go">Start ranking</button><button class="alt" id="toosc">Oscar race</button></div></div><div id="fan" aria-hidden="true"></div></div>
  <div class="wallbox"><h2 class="d">Now showing</h2><p>Like a different poster better? Swap in your own. Only you will see it, and it stays in this browser.</p>
   <button id="swap" aria-pressed="false">Change posters</button><button id="clear">Put the originals back</button><input type="file" id="file" accept="image/*" hidden>
   <div class="wall" id="wall"></div></div>
@@ -90,7 +90,7 @@ button:hover{color:var(--ink);background:#ffffff14}button:disabled{opacity:.45;c
 #rest .po{height:calc(var(--row)*.86);aspect-ratio:2/3}
 #rest b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .acts{display:flex;gap:10px}.acts .main{font-size:18px;min-height:46px;padding:8px 24px}.acts button{white-space:nowrap}
-@media(max-width:600px){.acts{gap:4px}.acts button{font-size:16px;padding:8px 11px}.acts .main{font-size:16px;padding:8px 17px}}
+@media(max-width:600px){.acts{gap:2px}.acts button{font-size:15px;padding:8px}.acts .main{font-size:15px;padding:8px 13px;margin-right:4px}}
 @media(min-aspect-ratio:1/1){#shot{gap:22px;width:min(1080px,86vw);padding-top:max(26px,5svh);padding-bottom:20px;--row:calc((100svh - max(26px,5svh) - 190px)/var(--h))}
  #shot h2{font-size:clamp(38px,7svh,64px)}
  #rest{padding:14px 34px;grid-auto-flow:column;grid-template-rows:repeat(var(--h),minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}#rest li{gap:16px;font-size:min(calc(var(--row)*.4),23px)}#rest li:nth-child(11){border:0}}
@@ -113,7 +113,7 @@ button:hover{color:var(--ink);background:#ffffff14}button:disabled{opacity:.45;c
 #msg{z-index:8;width:max-content;max-width:min(92vw,520px);padding:12px 20px}
 </style>
 <section id="end" hidden>
- <div id="shot"><h2 class="d" id="ttl"></h2><ol id="rest"></ol><div class="acts"><button class="main" id="snap">Save as picture</button><button id="toedit">Full list</button><button id="toosc2">Oscar race</button></div></div>
+ <div id="shot"><h2 class="d" id="ttl"></h2><ol id="rest"></ol><div class="acts"><button class="main" id="snap">Save as picture</button><button id="toedit">Change order</button><button id="toosc2">Oscar race</button></div></div>
  <div id="edit"><h2 class="d">The full list</h2><p>Drag a film up or down to change the order.</p><button id="copy">Copy list</button><button id="order"></button><button id="back">Back to picks</button><button id="again">Play again</button>
   <ol id="list"></ol><div id="lbox"><h2 class="d" style="margin-top:56px">Still to watch</h2><ul id="later"></ul></div></div>
 </section>
