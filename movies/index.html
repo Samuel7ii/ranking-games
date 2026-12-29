@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rank the movies</title>
-<meta name="claude:search" content="A movie ranking game set in a cinema lobby at night: 41 films from 2026 hang as posters on a painted wall, two at a time, and the player picks the better one or says they haven't watched it. The picks build a ranked list with a top 20 that saves as a picture. Players can put their own pictures on the posters. Also called a movie sorter or this-or-that film ranker.">
+<title>2026 film ranking</title>
+<meta name="claude:search" content="A movie ranking game set in a cinema lobby at night: 49 films from 2026 hang as posters on a painted wall, two at a time, and the player picks the better one or says they haven't watched it. The picks build a ranked list with a top 20 that saves as a picture. Players can put their own pictures on the posters. Also called a movie sorter or this-or-that film ranker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#1b2d31;--ink:#efeae0;--soft:#b9c6c3;--red:#b5402f;--num:#ee9a7e;--edge:#d3cdbf;--paper:#24393d;--rule:#efeae01c;
@@ -40,17 +40,19 @@ button:hover{color:var(--ink);background:#ffffff14}button:disabled{opacity:.45;c
 .wallbox{max-width:1240px;margin:auto;padding:70px clamp(20px,5vw,56px) 100px}
 .wallbox h2{font-size:clamp(38px,4.8vw,62px)}
 .wallbox>p{max-width:62ch;margin:14px 0 10px}.wallbox>button{margin-left:-12px;margin-right:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.two{display:flex;flex-wrap:wrap;gap:12px}.alt,.alt:hover{min-height:54px;padding:12px 26px;font-size:19px;color:var(--ink);background:var(--paper);box-shadow:var(--flat)}.alt:hover{background:#2d464b}
+.wall button{cursor:default}.wall.swap button,.wall.ask button{cursor:pointer}.wall .plus{display:none}.wall.swap .plus{display:block}#swap[aria-pressed=true]{color:var(--num)}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(98px,14vw,160px),1fr));gap:36px clamp(20px,2.4vw,32px);margin-top:30px}
 .wall button,.wall button:hover{padding:0;align-self:start;text-align:left;background:none;color:var(--ink);display:block;font-size:16px;line-height:1.2}
 .wall .po{margin-bottom:16px;transition:box-shadow .25s}
 .wall.ask button .po{box-shadow:0 0 0 4px var(--num),var(--hung)}
-.wall button:hover .po{box-shadow:0 0 0 3px #fffaf0,0 1px 2px #040b0d55,8px 13px 18px -2px #040b0d50,26px 40px 52px -10px #040b0d80}
+.wall.swap button:hover .po{box-shadow:0 0 0 3px #fffaf0,0 1px 2px #040b0d55,8px 13px 18px -2px #040b0d50,26px 40px 52px -10px #040b0d80}
 .wall small{color:var(--soft);font-size:14px;margin-top:3px}.wall small,.wall em{position:relative;z-index:1;display:block;font-style:normal}
 </style>
 <section id="start">
- <div class="open"><div><h1 class="d">Rank the movies</h1><p>41 films from 2026, two at a time. Pick the one you like more and your list builds itself.</p><button class="main" id="go">Start ranking</button></div><div id="fan" aria-hidden="true"></div></div>
- <div class="wallbox"><h2 class="d">Now showing</h2><p>Click a poster to choose its picture, or drag one onto it. Add a batch and pictures named after a movie hang themselves. They stay in this browser.</p>
-  <button id="many">Add a batch</button><button id="clear">Remove my pictures</button><input type="file" id="file" accept="image/*" hidden>
+ <div class="open"><div><h1 class="d">2026 film ranking</h1><p>49 films from 2026, two at a time. Pick the one you like more and your list builds itself.</p><div class="two"><button class="main" id="go">Start ranking</button><button class="alt" id="toosc">Oscar race</button></div></div><div id="fan" aria-hidden="true"></div></div>
+ <div class="wallbox"><h2 class="d">Now showing</h2><p>Like a different poster better? Swap in your own. Only you will see it, and it stays in this browser.</p>
+  <button id="swap" aria-pressed="false">Change posters</button><button id="clear">Put the originals back</button><input type="file" id="file" accept="image/*" hidden>
   <div class="wall" id="wall"></div></div>
 </section>
 
@@ -85,7 +87,8 @@ button:hover{color:var(--ink);background:#ffffff14}button:disabled{opacity:.45;c
 .n{font-weight:500;color:var(--num);font-variant-numeric:tabular-nums;line-height:1}
 #rest .po{height:calc(var(--row)*.86);aspect-ratio:2/3}
 #rest b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.acts{display:flex;gap:10px}.acts .main{font-size:18px;min-height:46px;padding:8px 24px}
+.acts{display:flex;gap:10px}.acts .main{font-size:18px;min-height:46px;padding:8px 24px}.acts button{white-space:nowrap}
+@media(max-width:600px){.acts{gap:4px}.acts button{font-size:16px;padding:8px 11px}.acts .main{font-size:16px;padding:8px 17px}}
 @media(min-aspect-ratio:1/1){#shot{gap:22px;width:min(1080px,86vw);padding-top:max(26px,5svh);padding-bottom:20px;--row:calc((100svh - max(26px,5svh) - 190px)/var(--h))}
  #shot h2{font-size:clamp(38px,7svh,64px)}
  #rest{padding:14px 34px;grid-auto-flow:column;grid-template-rows:repeat(var(--h),minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}#rest li{gap:16px;font-size:min(calc(var(--row)*.4),23px)}#rest li:nth-child(11){border:0}}
@@ -108,10 +111,32 @@ button:hover{color:var(--ink);background:#ffffff14}button:disabled{opacity:.45;c
 #msg{z-index:8;width:max-content;max-width:min(92vw,520px);padding:12px 20px}
 </style>
 <section id="end" hidden>
- <div id="shot"><h2 class="d" id="ttl"></h2><ol id="rest"></ol><div class="acts"><button class="main" id="snap">Save as picture</button><button id="toedit">Full list</button></div></div>
+ <div id="shot"><h2 class="d" id="ttl"></h2><ol id="rest"></ol><div class="acts"><button class="main" id="snap">Save as picture</button><button id="toedit">Full list</button><button id="toosc2">Oscar race</button></div></div>
  <div id="edit"><h2 class="d">The full list</h2><p>Drag a film up or down to change the order.</p><button id="copy">Copy list</button><button id="order"></button><button id="back">Back to picks</button><button id="again">Play again</button>
   <ol id="list"></ol><div id="lbox"><h2 class="d" style="margin-top:56px">Still to watch</h2><ul id="later"></ul></div></div>
 </section>
+
+<style>
+#osc{max-width:1240px;margin:auto;padding:26px clamp(20px,5vw,56px) 90px}
+#osc>button:first-child{margin-left:-12px}
+#osc h1{font-size:clamp(50px,7vw,96px);letter-spacing:-.035em;margin:22px 0 0 -.04em}
+#osc>p{max-width:46ch;margin:18px 0 0;font-size:clamp(18px,1.6vw,21px)}
+.cat{margin-top:58px}.cat header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.cat h2{font-size:clamp(28px,3vw,40px)}.cat header span{color:var(--num);font-size:17px}
+.cand{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:30px 24px;margin-top:24px}
+.cand button,.cand button:hover{position:relative;display:block;padding:0;align-self:start;text-align:left;background:none;color:var(--ink);line-height:1.2}
+.cand .po{box-shadow:0 0 0 3px var(--edge),var(--hung);margin-bottom:15px;transition:box-shadow .25s,opacity .25s}
+.cand button:hover .po{box-shadow:0 0 0 3px #fffaf0,var(--hung)}
+.cand b{position:relative;display:block;font-weight:600;font-size:18px}.cand b+i{margin-top:3px}.cand i{position:relative;display:block;font-style:normal;font-size:15.5px;color:var(--soft)}
+.cand .full:not([data-r]) .po{opacity:.5}
+.cand [data-r="1"] .po,.cand [data-r="1"]:hover .po{box-shadow:0 0 0 5px var(--num),var(--hung)}.cand [data-r="2"] .po,.cand [data-r="2"]:hover .po{box-shadow:0 0 0 5px #a9bcb8,var(--hung)}
+.cand [data-r]::before{content:"Winner";position:absolute;z-index:2;left:-5px;top:12px;padding:4px 12px 5px;background:var(--num);color:#2a120a;font-weight:600;font-size:15px;line-height:1.2;box-shadow:var(--flat)}
+.cand [data-r="2"]::before{content:"Runner-up";background:#a9bcb8;color:#12262a}
+#osc .acts{margin-top:64px;flex-wrap:wrap}
+@media(max-width:600px){.cat{margin-top:46px}.cand{display:flex;gap:20px;overflow-x:auto;margin:8px -20px 0;padding:16px 20px 26px;scroll-padding:20px;scroll-snap-type:x proximity;scrollbar-width:none}.cand button{flex:0 0 128px;scroll-snap-align:start}}
+</style>
+<section id="osc" hidden><button id="oback">Back to the film ranking</button><h1 class="d">Oscar race</h1><p>Pick who wins and who comes second. Your first tap in a category is the winner, your next is the runner-up. Tap one again to take it off.</p>
+ <div id="cats"></div><div class="acts"><button class="main" id="osnap">Save my picks</button><button id="oclear">Clear my picks</button></div></section>
 <div id="tray" role="region" aria-label="Pictures to place" hidden><img id="tpic" alt="Picture to place"><span><b>Which movie is this?</b><br><span id="tleft"></span></span><button id="tskip">Skip</button></div>
 <div id="msg" role="status" hidden></div>
 <div id="peek" role="dialog" aria-label="Picture of your list" hidden><img id="pic" alt="Your ranked films"><p>Press and hold the picture, or right-click it, to save it.</p><button class="main" id="unpeek">Done</button></div>
@@ -174,11 +199,19 @@ ebenezer:()=>wrap(['#0f1a30','#2b4360','#7a8aa0'],glo(150,60,28,'#eef4ff',.6)+C(
 obsession:()=>wrap(['#12060c','#4a1024','#a3283a'],glo(100,120,62,'#ff9a6a',.5)+rep(9,i=>Ln(`M${8+i*23} 300Q${20+i*20} ${220-rnd(i,3)*40} ${2+i*25} ${170-rnd(i,5)*60}`,'#1a070e',3,'opacity=".7"'))+D('M100 262Q96 210 101 150','none','stroke="#2c3a24" stroke-width="5" stroke-linecap="round"')+D('M99 226Q70 220 60 196Q90 194 99 226zM101 204Q128 200 140 176Q110 174 101 204z','#33452a')+D('M100 160Q58 142 62 104Q66 82 84 88Q92 66 108 72Q124 66 128 86Q146 88 140 110Q138 146 100 160z','#c22c3f')+D('M100 160Q58 142 62 104Q66 82 84 88Q92 66 108 72Q124 66 128 86Q146 88 140 110Q138 146 100 160z','url(#h)')+Ln('M84 88Q82 116 104 128Q126 118 128 86M108 72Q90 88 104 104Q120 98 116 84','#6e1224',2.4)+[[60,236,20],[136,252,-30],[84,278,60],[150,214,10]].map(([x,y,q])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="#b02638" transform="rotate(${q} ${x} ${y})"/>`).join('')),
 clubkid:()=>wrap(['#1b1036','#6a2468','#f08a5a'],rep(8,i=>D('M100 84L88 330H112z',['#ffd98a','#ff8fb0','#8fe0d8'][i%3],`opacity=".16" transform="rotate(${-63+i*18} 100 84)"`))+Ln('M100 -4V44','#e9d3b0',2)+C(103,91,42,'#000','opacity=".4" filter="url(#s)"')+C(100,86,40,'#c9b7d8')+rep(7,i=>Ln(`M${100-Math.sqrt(1600-(i*11.4-34.2)**2)} ${86+i*11.4-34.2}H${100+Math.sqrt(1600-(i*11.4-34.2)**2)}`,'#6b4f86',1.2))+[8,22,34].map(x=>`<ellipse cx="100" cy="86" rx="${x}" ry="40" fill="none" stroke="#6b4f86" stroke-width="1.2"/>`).join('')+C(100,86,40,'url(#h)')+C(86,68,5,'#fff','opacity=".9"')+C(116,96,3,'#fff','opacity=".8"')+D('M0 262Q100 246 200 262V300H0z','#2a1238')+D('M78 262V206q0-12 12-12h10q12 0 12 12V262h-13v-32h-7v32z','#1a0b26')+C(95,180,12,'#1a0b26')+D('M120 262V238q0-8 8-8h6q8 0 8 8V262h-8v-12h-6v12z','#1a0b26')+C(131,220,9,'#1a0b26')+Ln('M110 212L122 236','#1a0b26',6)),
 resident:()=>wrap(['#0c1214','#2c3b3d','#6f7a74'],glo(100,96,50,'#cfe0d2',.5)+D('M0 300V150l20-8V120h22v24l14-6V96l18-20 18 20v36h16V96l18-20 18 20v42l14 6V120h22v22l20 8V300z','#10171a')+[[68,104],[126,104],[28,134],[164,134]].map(([x,y])=>R(x,y,8,14,'#d8493c')+glo(x+4,y+7,9,'#d8493c',.6)).join('')+D('M84 300V206q16-22 32 0V300z','#060a0b')+D('M92 300V214q8-10 16 0V300z','#e9d59a','opacity=".8"')+D('M92 300L70 300 40 330H170L108 300z','#e9d59a','opacity=".3"')+D('M96 300v-36q0-7 4-7t4 7V300z','#0b0f10')+C(100,252,4,'#0b0f10')+rep(46,i=>{const x=rnd(i,3)*210,y=rnd(i,5)*300;return Ln(`M${x.toFixed(1)} ${y.toFixed(1)}l-3 13`,'#dfe9e4',.7,'opacity=".35"')})),
+bola:()=>wrap(['#2a1420','#7a2f4a','#e08aa0'],glo(100,110,70,'#ffd9e0',.45)+D('M0 210H200V300H0z','#3a1a26')+D('M0 210H200V214H0z','#f0a8b8','opacity=".4"')+`<ellipse cx="100" cy="256" rx="86" ry="14" fill="#000" opacity=".4" filter="url(#s)"/>`+[[40,232,20],[160,232,20],[68,246,22],[134,248,22],[78,206,18],[124,206,18]].map(([x,y,q])=>C(x,y,q,'#f3e8e2')+C(x,y,q,'url(#h)')+C(x-q*.3,y-q*.35,q*.2,'#fff')).join('')+C(100,170,27,'#0e0a10')+C(100,170,27,'url(#h)')+C(91,160,5,'#fff','opacity=".75"')),
+killyou:()=>wrap(['#0b0b14','#2a1524','#5a1620'],[0,1,2,3].map(i=>D(`M${i*22} ${i*26}H${200-i*22}V${300-i*18}H${i*22}z`,['#1a1220','#22151f','#2b1720','#341a20'][i])).join('')+D('M66 78H134V246H66z','#120a10')+glo(100,164,44,'#ff4a3a',.7)+D('M76 92H124V246H76z','#c42a22')+D('M76 92H124V246H76z','url(#h)')+C(116,172,2.6,'#ffd98a')+D('M76 246H124L168 300H32z','#ff5a44','opacity=".35"')+rep(2,i=>R(26+i*134,70,14,30,'#ffcf7a','opacity=".85"')+glo(33+i*134,85,16,'#ffcf7a',.5))+D('M92 246l3-44q-6-4-4-14 2-9 9-9t9 9q2 10-4 14l3 44z','#120a10')),
+michael:()=>wrap(['#1c0f0a','#7a3a14','#f2b85a'],glo(100,140,84,'#ffe2a0',.7)+C(106,148,74,'#000','opacity=".4" filter="url(#s)"')+C(100,142,72,'#17120f')+rep(9,i=>C(100,142,70-i*5,'none','stroke="#4a3d33" stroke-width=".8" opacity=".8"'))+D('M100 142L46 92A74 74 0 0 1 74 73z','#fff','opacity=".13"')+D('M100 142L154 192A74 74 0 0 1 126 211z','#fff','opacity=".1"')+C(100,142,24,'#c8372c')+C(100,142,24,'url(#h)')+C(100,142,4,'#f6d9a0')+Ln('M172 40L166 112 128 172','#e9e0d2',4)+C(172,40,9,'#cfc3b2')+D('M120 166l12 6-8 14-10-6z','#e9e0d2')),
+wildwood:()=>wrap(['#16283a','#3f6a74','#e8b98a'],glo(100,128,54,'#fff0cf',.9)+C(100,128,24,'#fff6e2')+woods(190,'#335a5e',4,40,86,18)+woods(222,'#1f3f42',7,60,120,12)+D('M84 300Q112 262 96 236T104 206Q122 236 118 256T144 300z','#f0cf9a','opacity=".8"')+pine(18,300,190,'#0d2226')+pine(186,304,206,'#0d2226')+[[60,60,1],[88,40,.7],[134,66,.9],[150,44,.6],[112,86,.6]].map(([x,y,k])=>Ln(`M${x-12*k} ${y-3*k}q${6*k} ${-6*k} ${12*k} ${3*k}q${6*k} ${-9*k} ${12*k} ${-3*k}`,'#0d1a20',2.4*k)).join('')),
+coyote:()=>wrap(['#3f8fb0','#f6c98a','#e8743a'],glo(150,70,26,'#fff3cf',1)+C(150,70,15,'#fff8e4')+D('M0 188V130h34l6 12h20l4 46zM132 188l6-58h36l8 20h18v38z','#c2562e')+D('M0 184H200V300H0z','#a8432a')+D('M0 184H200V192H0z','#7e2f20','opacity=".5"')+Ln('M168 262V196M168 232h-14v-18M168 222h13v-16','#3f6b45',9)+`<ellipse cx="86" cy="272" rx="58" ry="9" fill="#000" opacity=".35" filter="url(#s)"/>`+R(38,248,92,16,'#5a3420','rx="4"')+R(48,238,72,12,'#7a4a2c','rx="3"')+`<g transform="rotate(-28 84 206)">`+R(80,196,88,9,'#8a5633','rx="4"')+R(52,176,34,50,'#7a4a2c','rx="5"')+R(52,176,34,50,'url(#h)','rx="5"')+R(49,184,40,6,'#e0b45c','rx="2"')+R(49,212,40,6,'#e0b45c','rx="2"')+`</g>`),
+masters:()=>wrap(['#0d1030','#4a2a7a','#e0704a'],night(50,150,6)+C(46,64,26,'#c98ab0')+C(46,64,26,'url(#h)')+Ln('M160 0L142 48 156 54 122 104','#fff3cf',3)+glo(122,104,22,'#fff3cf',.9)+glo(100,190,60,'#ffd08a',.7)+D('M0 236l34-30 26 18 26-26 32 24 30-22 52 36V300H0z','#2a1640')+D('M46 300l20-44 30-12 34 8 24 48z','#1a0e2c')+D('M93 96L100 78L107 96V232H93z','#e9eef6')+D('M100 78L107 96V232H100z','#a9b4cc')+D('M66 92','none')+D('M70 228H130L122 240H78z','#e0b45c')+R(95,238,10,30,'#5a3420','rx="3"')+C(100,272,7,'#e0b45c')),
+cliff:()=>wrap(['#2f6f86','#f3b15e','#e8743a'],glo(100,150,50,'#fff0c4',1)+C(100,152,32,'#fff3d0')+rep(4,i=>R(66,152+i*8,68,2.4,'#f09a50'))+D('M0 190L40 176 84 188 130 172 200 190V300H0z','#8a3f2a')+[[28,1],[176,1.12]].map(([x,k])=>Ln(`M${x} 214Q${x+4} 150 ${x} ${120-18*k}`,'#3a2018',4)+[0,1,2,3,4,5].map(j=>{const a=-2.9+j*.52,L=30*k;return Ln(`M${x} ${120-18*k}q${(Math.cos(a)*L*.6).toFixed(1)} ${(Math.sin(a)*L*.8).toFixed(1)} ${(Math.cos(a)*L).toFixed(1)} ${(Math.sin(a)*L*.5+10).toFixed(1)}`,'#2f4a34',4)}).join('')).join('')+D('M0 214H200V300H0z','#3a2a2c')+rep(5,i=>R(8+i*42,278,22,3,'#f3d9a0'))+`<ellipse cx="102" cy="258" rx="72" ry="7" fill="#000" opacity=".5" filter="url(#s)"/>`+D('M32 246q-2-16 14-18l28-3 18-15h32l16 16 26 4q10 3 8 16z','#e9dfc6')+D('M80 225l14-11h12v11zM110 214h12l11 12h-23z','#4a6a74')+D('M32 240H174V246H32z','#b5402f')+C(60,248,12,'#17120f')+C(60,248,5,'#cfc3b2')+C(146,248,12,'#17120f')+C(146,248,5,'#cfc3b2')),
+miasma:()=>wrap(['#1a0f2e','#6a1f5a','#d8406a'],night(40,110,8)+glo(100,74,36,'#ffc2d8',.8)+C(100,74,18,'#ffe6ee')+woods(182,'#2a1038',5,50,104,17)+D('M0 184H200V300H0z','#4a1a52')+rep(6,i=>R(100-20+i*2,192+i*7,40-i*4,2.2,'#ffc2d8','rx="1" opacity=".5"'))+D('M0 252Q100 236 200 254V300H0z','#1a0b24')+D('M20 254L54 200 88 254z','#e8743a')+D('M54 200L88 254H64z','#a84420')+D('M46 254L54 220 62 254z','#ffd98a')+D('M120 254V222l24-18 24 18v32z','#120818')+R(138,226,12,12,'#ff7a5c')+glo(144,232,12,'#ff7a5c',.7)+[[40,190,90],[140,204,100],[90,232,110]].map(([x,y,q])=>`<ellipse cx="${x}" cy="${y}" rx="${q}" ry="8" fill="#ffb0d0" opacity=".26" filter="url(#s)"/>`).join('')),
 };
 
 // id, title, year, seen already (0: still on the list to watch). In starting order.
 const F=[['everything','You Can See Everything',2026,1],['invite','The Invite',2026,1],['odyssey','The Odyssey',2026,1],['mother','Your Mother Your Mother Your Mother',2026,1],['obsession','Obsession',2026,1],['dune','Dune: Part Three',2026,1],['hailmary','Project Hail Mary',2026,1],['drama','The Drama',2026,1],['werwulf','Werwulf',2026,1],['primetime','Primetime',2026,1],['tony','Tony',2026,1],['tiger','Paper Tiger',2026,1],['brandnew','Spider-Man: Brand New Day',2026,1],['disclosure','Disclosure Day',2026,1],['clayface','Clayface',2026,1],['bride','The Bride!',2026,1],['emily','Finding Emily',2026,1],['pickpocket','The Only Living Pickpocket in New York',2026,1],['pizza','Pizza Movie',2026,1],['backrooms','Backrooms',2026,1],['debut','The Debut',2026,1],['killing','How to Make a Killing',2026,1],['reckoning','The Social Reckoning',2026,1],['rocky','I Play Rocky',2026,1],['doomsday','Avengers: Doomsday',2026,1],['oak','The End of Oak Street',2026,1],['supergirl','Supergirl',2026,1],['reaping','The Hunger Games: Sunrise on the Reaping',2026,1],['passenger','Passenger',2026,1],
-['digger','Digger',2026,0],['horse','Wild Horse Nine',2026,0],['wicker','Wicker',2026,0],['boosters','I Love Boosters',2026,0],['whalefall','Whalefall',2026,0],['onenight','One Night Only',2026,0],['fighter','Street Fighter',2026,0],['dogstars','The Dog Stars',2026,0],['fjord','Fjord',2026,0],['ebenezer','Ebenezer',2026,0],['clubkid','Club Kid',2026,0],['resident','Resident Evil',2026,0]];
+['digger','Digger',2026,0],['horse','Wild Horse Nine',2026,0],['wicker','Wicker',2026,0],['boosters','I Love Boosters',2026,0],['whalefall','Whalefall',2026,0],['onenight','One Night Only',2026,0],['fighter','Street Fighter',2026,0],['dogstars','The Dog Stars',2026,0],['fjord','Fjord',2026,0],['ebenezer','Ebenezer',2026,0],['clubkid','Club Kid',2026,0],['resident','Resident Evil',2026,0],['bola','La Bola Negra',2026,0],['killyou','They Will Kill You',2026,0],['michael','Michael',2026,0],['wildwood','Wildwood',2026,0],['coyote','Coyote vs. Acme',2026,0],['masters','Masters of the Universe',2026,0],['cliff','The Further Mis-Adventures of Cliff Booth',2026,0],['miasma','Teenage Sex and Death at Camp Miasma',2026,0]];
 const KEY='movieNight2026',TOP=20,$=i=>document.getElementById(i),N=F.length,by=Object.fromEntries(F.map(f=>[f[0],f])),seed=Object.fromEntries(F.map((f,i)=>[f[0],i]));
 
 // Pictures: the player's own if there is one, else the drawn poster
@@ -226,15 +259,16 @@ function unseen(id){const c=S.cur;if(!c)return;step();S.later.push(id);
   if(id===c.id)S.cur=null;else{const k=S.L.indexOf(id);S.L.splice(k,1);if(c.lo==null){if(k<c.p)c.p--}else{if(k<c.lo)c.lo--;if(k<c.hi)c.hi--}}
   settle();draw()}
 let was='',sides=[];
-const show=v=>{for(const k of['start','play','end'])$(k).hidden=k!==v;if(was!==v){scrollTo(0,0);was=v}};
+let osc=false;
+const show=v=>{if(osc)v='osc';for(const k of['start','play','end','osc'])$(k).hidden=k!==v;if(was!==v){scrollTo(0,0);was=v}};
 const say=(t,ms=5000)=>{$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,ms)};
 
-function draw(){save();show(S.view);if(S.view==='start')lobby();else if(S.view==='play')duel();else build()}
+function draw(){save();show(S.view);if(osc)return race();if(S.view==='start')lobby();else if(S.view==='play')duel();else build()}
 function lobby(){
   sides=[];const f=['odyssey','obsession','hailmary','tony','dune','everything'];
   $('fan').innerHTML=f.map((i,k)=>po(i,`data-w="${i}"`)).join('');
-  $('wall').innerHTML=F.map(f=>`<button data-w="${f[0]}" aria-label="Choose a picture for ${f[1]}">${po(f[0],'',1)}<em>${f[1]}</em>${f[3]||web?'':'<small>On your list to watch</small>'}</button>`).join('');
-  $('clear').disabled=!Object.keys(P).length;
+  $('wall').innerHTML=F.map(f=>`<button data-w="${f[0]}" aria-label="${f[1]}">${po(f[0],'',1)}<em>${f[1]}</em>${f[3]||web?'':'<small>On your list to watch</small>'}</button>`).join('');
+  $('clear').hidden=!Object.keys(P).length;
 }
 function duel(){
   let a=[S.L[S.at],S.cur.id];if(sides[0]===a[1]||sides[1]===a[0]||(!sides.includes(a[0])&&!sides.includes(a[1])&&H.length%2))a.reverse();
@@ -286,6 +320,46 @@ $('toedit').onclick=()=>$('edit').scrollIntoView();
 addEventListener('keydown',e=>{if(S.view!=='play'||e.repeat||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')pick(sides[0]);else if(e.key==='ArrowRight')pick(sides[1]);else if(e.key==='z')undo()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(`My ${S.L.length} movies, ranked\n`+S.L.map((i,p)=>`${p+1}. ${by[i][1]} (${by[i][2]})`).join('\n'));$('copy').textContent='Copied'}catch(e){$('copy').textContent="Couldn't copy"}setTimeout(()=>$('copy').textContent='Copy list',1600)};
 
+// ---- Oscar race. Contenders from the films on this page, strongest first: [film, person]
+const CATS=[['pic','Best Picture','odyssey bola horse invite everything hailmary debut fjord obsession dune rocky clubkid'.split(' ').map(f=>[f])],
+['dir','Best Director',[['odyssey','Christopher Nolan'],['bola','Javier Calvo and Javier Ambrossi'],['horse','Martin McDonagh'],['invite','Olivia Wilde'],['debut','Jesse Eisenberg'],['digger','Alejandro G. Iñárritu'],['fjord','Cristian Mungiu'],['dune','Denis Villeneuve']]],
+['act','Best Actor',[['horse','John Malkovich'],['odyssey','Matt Damon'],['hailmary','Ryan Gosling'],['primetime','Robert Pattinson'],['digger','Tom Cruise'],['rocky','Anthony Ippolito'],['pickpocket','John Turturro'],['fjord','Sebastian Stan'],['cliff','Brad Pitt'],['invite','Seth Rogen']]],
+['acs','Best Actress',[['debut','Julianne Moore'],['invite','Olivia Wilde'],['obsession','Inde Navarrette'],['fjord','Renate Reinsve'],['drama','Zendaya'],['wicker','Olivia Colman'],['miasma','Hannah Einbinder'],['disclosure','Emily Blunt']]],
+['sac','Best Supporting Actor',[['debut','Paul Giamatti'],['odyssey','Robert Pattinson'],['odyssey','John Leguizamo'],['invite','Edward Norton'],['horse','Sam Rockwell'],['bola','Guitarricadelafuente']]],
+['sas','Best Supporting Actress',[['invite','Penélope Cruz'],['odyssey','Samantha Morton'],['everything','Amanda Seyfried'],['odyssey','Anne Hathaway'],['primetime','Merritt Wever'],['bola','Penélope Cruz']]],
+['cin','Best Cinematography','odyssey bola dune hailmary digger everything horse werwulf fjord cliff wildwood disclosure bride mother tiger primetime'.split(' ').map(f=>[f])],
+['sco','Best Original Score','odyssey hailmary bola dune everything horse debut digger invite disclosure obsession wildwood wicker coyote mother'.split(' ').map(f=>[f])]];
+let O={};const cid=c=>c.join('|'),okc=(k,v)=>{const c=CATS.find(c=>c[0]===k);return c&&c[2].find(x=>cid(x)===v)};
+try{const d=JSON.parse(localStorage.getItem(KEY+'-oscars'))||{};for(const[k]of CATS)if(Array.isArray(d[k]))O[k]=[0,1].map(i=>okc(k,d[k][i])?d[k][i]:null)}catch(e){}
+const picks=k=>O[k]||[null,null];
+function race(){
+  if(!$('cats').children.length)$('cats').innerHTML=CATS.map(([k,t,c])=>`<section class="cat" data-c="${k}"><header><h2 class="d">${t}</h2><span aria-live="polite"></span></header><div class="cand">${c.map(x=>`<button data-k="${cid(x)}" data-w="${x[0]}">${po(x[0])}${x[1]?`<b>${x[1]}</b><i>${by[x[0]][1]}</i>`:`<b>${by[x[0]][1]}</b>`}</button>`).join('')}</div></section>`).join('');
+  document.querySelectorAll('.cat').forEach(e=>{const p=picks(e.dataset.c);e.querySelector('header span').textContent=!p[0]?'Pick your winner':!p[1]?'Now pick a runner-up':'';
+    e.querySelectorAll('[data-k]').forEach(b=>{const n=p.indexOf(b.dataset.k)+1;if(n)b.dataset.r=n;else delete b.dataset.r;b.classList.toggle('full',!!(p[0]&&p[1]));b.setAttribute('aria-pressed',!!n);const w=b.dataset.w,m=b.querySelector('img');if(m.getAttribute('src')!==src(w))m.src=src(w)})});
+  $('osnap').disabled=$('oclear').disabled=!CATS.some(([k])=>picks(k).some(Boolean));
+}
+$('cats').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.closest('.cat').dataset.c,p=[...picks(k)],i=p.indexOf(b.dataset.k);if(i>=0)p[i]=null;else p[p[0]?1:0]=b.dataset.k;O[k]=p;try{localStorage.setItem(KEY+'-oscars',JSON.stringify(O))}catch(e){}race()};
+$('oclear').onclick=()=>{O={};try{localStorage.removeItem(KEY+'-oscars')}catch(e){}race();scrollTo(0,0)};
+const toRace=v=>{osc=v;draw();try{history.replaceState(null,'',v?'#oscars':location.pathname+location.search)}catch(e){}};
+$('toosc').onclick=$('toosc2').onclick=()=>toRace(true);$('oback').onclick=()=>toRace(false);
+osc=location.hash==='#oscars';
+async function oscarPicture(){
+  if(document.fonts)await Promise.all([document.fonts.load('600 40px Jost'),document.fonts.load('500 40px Jost'),document.fonts.load('400 40px Jost')]).catch(()=>{});
+  const c=document.createElement('canvas'),g=c.getContext('2d'),w=c.width=1080,h=c.height=1920,F1='Jost,Futura,sans-serif';wall(g,w,h,2.7);
+  g.textBaseline='alphabetic';g.fillStyle='#efeae0';if('letterSpacing'in g)g.letterSpacing='-3px';g.font='600 96px '+F1;g.fillText('My Oscar picks',54,146);if('letterSpacing'in g)g.letterSpacing='0px';
+  const X=54,W=972,y0=206,rh=206,H=rh*8+46;
+  for(const[b,x,y,k]of[[70,30,46,'#040b0dbb'],[14,5,8,'#040b0d88']]){g.save();g.shadowColor=k;g.shadowBlur=b;g.shadowOffsetX=x;g.shadowOffsetY=y;g.fillStyle='#24393d';g.fillRect(X,y0-20,W,H);g.restore()}
+  const lines=(t,z,wt,room,max)=>{for(;;z--){g.font=`${wt} ${z}px ${F1}`;const o=[];let l='';for(const q of t.split(' ')){if(l&&g.measureText(l+' '+q).width>room){o.push(l);l=q}else l=l?l+' '+q:q}o.push(l);if((o.length<=max&&o.every(x=>g.measureText(x).width<=room))||z<17)return[o,z]}};
+  g.font='500 26px '+F1;g.fillStyle='#b9c6c3';g.fillText('Winner',X+30,y0+20);g.fillText('Runner-up',X+552,y0+20);
+  for(const[n,[k,t]]of CATS.entries()){const y=y0+36+n*rh;g.fillStyle='#efeae01c';g.fillRect(X+30,y,W-60,1.5);g.fillStyle='#ee9a7e';g.font='600 27px '+F1;g.fillText(t,X+30,y+35);
+    for(const j of[0,1]){const v=picks(k)[j],x=X+30+j*522,ph=j?126:138,pw=ph*2/3,py=y+50,room=(j?390:500)-pw-22;if(!v){g.fillStyle='#efeae014';g.fillRect(x,py,pw,ph);continue}
+      const[f,who]=v.split('|'),m=new Image();m.src=src(f);try{await m.decode()}catch(e){}
+      g.save();g.beginPath();g.rect(x,py,pw,ph);g.clip();const a=m.naturalWidth||400,b=m.naturalHeight||600,s=Math.max(pw/a,ph/b);try{g.drawImage(m,x+(pw-a*s)/2,py+(ph-b*s)/2,a*s,b*s)}catch(e){}g.restore();
+      const[A,za]=lines(who||by[f][1],j?31:37,600,room,who?2:3),[B,zb]=who?lines(by[f][1],j?23:25,400,room,2):[[],0],tot=A.length*za*1.08+(who?8+B.length*zb*1.15:0);let ty=py+(ph-tot)/2;
+      g.fillStyle='#efeae0';g.font=`600 ${za}px ${F1}`;for(const q of A){g.fillText(q,x+pw+22,ty+za*.86);ty+=za*1.08}ty+=8;g.fillStyle='#b9c6c3';g.font=`400 ${zb}px ${F1}`;for(const q of B){g.fillText(q,x+pw+22,ty+zb*.86);ty+=zb*1.15}}}
+  return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+
 // ---- Save the top list as a phone-sized picture, 1080 x 1920
 async function picture(){
   if(document.fonts)await Promise.all([document.fonts.load('600 40px Jost'),document.fonts.load('500 40px Jost')]).catch(()=>{});
@@ -302,8 +376,9 @@ async function picture(){
     const tx=px+pw+26,room=X+W-30-tx;g.fillStyle='#efeae0';let z=43;do g.font=`500 ${z}px Jost,Futura,sans-serif`;while(g.measureText(f[1]).width>room&&--z>24);g.fillText(f[1],tx,y+rh/2+2)});
   return new Promise(ok=>c.toBlob(ok,'image/png'));
 }
-$('snap').onclick=async()=>{
-  const b=$('snap'),tell=t=>{b.textContent=t;setTimeout(()=>b.textContent='Save as picture',1800)},name='my-top-movies.png';let blob;try{blob=await picture()}catch(e){}
+let from='snap';
+const saver=(id,make,name)=>$(id).onclick=async()=>{
+  const b=$(id),was0=b.dataset.t=b.dataset.t||b.textContent,tell=t=>{b.textContent=t;setTimeout(()=>b.textContent=was0,1800)};from=id;let blob;try{blob=await make()}catch(e){}
   if(!blob)return tell("Couldn't make it");
   const peek=()=>{$('pic').src=URL.createObjectURL(blob);$('peek').hidden=false;$('unpeek').focus()},touch=matchMedia('(pointer:coarse)').matches;
   if(window.claude&&window.claude.use){const d=await Promise.race([window.claude.use('downloads'),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null);if(!d)return peek();try{await d.save({filename:name,data:blob});tell('Saved')}catch(e){peek()}return}
@@ -312,7 +387,8 @@ $('snap').onclick=async()=>{
   if(touch)return peek();
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);tell('Saved');
 };
-$('unpeek').onclick=()=>{$('peek').hidden=true;URL.revokeObjectURL($('pic').src);$('snap').focus()};
+saver('snap',picture,'my-top-movies.png');saver('osnap',oscarPicture,'my-oscar-picks.png');
+$('unpeek').onclick=()=>{$('peek').hidden=true;URL.revokeObjectURL($('pic').src);$(from).focus()};
 
 // ---- The player's own pictures
 // The house color grade, so every picture looks like it's from the same reel: exposure and color strength are
@@ -352,9 +428,10 @@ const put=(d,i)=>{P[i]=d;if(!keep())say("This browser couldn't save that picture
 $('tskip').onclick=()=>{queue.shift();ask()};
 $('tpic').ondragstart=e=>e.dataTransfer.setData('text/plain','tray');
 const choose=i=>{if(i&&queue.length)return put(queue.shift(),i);target=i;$('file').multiple=!i;$('file').value='';$('file').click()};
-$('many').onclick=()=>choose(null);$('file').onchange=e=>{if(e.target.files.length)add([...e.target.files],target)};
-$('wall').onclick=$('fan').onclick=e=>{const b=e.target.closest('[data-w]');if(b)choose(b.dataset.w)};
-$('clear').onclick=()=>{P={};try{localStorage.removeItem(KEY+'-pics')}catch(e){}const y=scrollY;draw();scrollTo(0,y);say('Your pictures are gone. The drawn posters are back.',3000)};
+const swapping=v=>{$('wall').classList.toggle('swap',v);$('swap').setAttribute('aria-pressed',v);$('swap').textContent=v?'Done changing':'Change posters'};
+$('swap').onclick=()=>{const v=!$('wall').classList.contains('swap');swapping(v);if(v)say('Tap the poster you want to change.',3500)};$('file').onchange=e=>{if(e.target.files.length)add([...e.target.files],target)};
+$('wall').onclick=e=>{const b=e.target.closest('[data-w]');if(b&&(queue.length||$('wall').classList.contains('swap')))choose(b.dataset.w)};
+$('clear').onclick=()=>{P={};try{localStorage.removeItem(KEY+'-pics')}catch(e){}const y=scrollY;draw();scrollTo(0,y);say('The original posters are back.',3000)};
 const tile=e=>e.target.closest&&e.target.closest('[data-w]'),unlit=()=>document.querySelectorAll('.po.on').forEach(x=>x.classList.remove('on'));
 addEventListener('mouseover',e=>{const b=tile(e);hover=b?b.dataset.w:null});
 addEventListener('dragover',e=>{e.preventDefault();unlit();const b=tile(e);if(b)(b.matches('.po')?b:b.querySelector('.po')).classList.add('on')});
