@@ -1,26 +1,19 @@
-# Super League — Fantasy Draft Manager
+# Rank the midfielders
 
-A browser football-manager sim: draft real players (each from a random season of their career, 1996–2026) and real coaches into a 30-club European Super League, then manage the club for 10 seasons.
+A head-to-head game for ranking 25 midfielders from Europe's top five leagues (December 2026). Pick the better of two players each time and you end up with a top 20 that fits on one screen for a screenshot.
 
-**Play:** open `index.html` in any browser, or visit the GitHub Pages link once it's enabled.
+## Play
 
-## Features
-- 15-round snake draft of players *and* coaches, plus a draft every off-season (worst teams pick first) and draft-pick trading
-- Two 15-team conferences, 15-game season, two-legged playoffs
-- Live match centre: minute-by-minute commentary, subs, tactic changes, momentum graph
-- Tactics, player instructions, set-piece takers, chemistry, football IQ, work rate
-- Transfers with negotiation, untouchable players, trades, transfer requests and morale
-- Fan feed, random club scenarios, derbies, blockbuster transfer news
-- Team of the Week, Player of the Month, Ballon d'Or, and a 10-season GOAT legacy recap
-- Save export/import codes
+Open `index.html` in a browser. There is nothing to install. The fonts load from Google Fonts, so it looks best online.
 
-## Project layout
-- `index.html` — the whole game, self-contained (this is what gets hosted)
-- `src/` — source files; run `python3 src/build.py` from `src/` to rebuild `index.html`
+- Click a player to pick him, or use the left and right arrow keys. `Z` undoes a pick.
+- **Skip to my list** ends the picks early so you can drag players into order yourself.
+- Tap a name on the bench to add him to the pool.
 
-## Hosting on GitHub Pages
-Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save.
-The game will be live at `https://<your-username>.github.io/<repo-name>/` within a minute or two.
+Your progress is saved in your browser.
 
-## Note
-Player, club and coach names are used for a private fan project. Ratings are estimates.
+## Change the players
+
+The players are in the `F` list in `index.html`. The first `BASE` players are in the game and the rest are on the bench. `CUT` sets how many make the final list.
+
+The starting order is based on the Guardian's and FourFourTwo's lists of the 100 best players of 2026.
