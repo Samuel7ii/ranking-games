@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rank the midfielders</title>
-<meta name="claude:search" content="A soccer ranking game with 25 defensive, central and attacking midfielders from Europe's top five leagues, as of December 2026. Two football shirts face off under soft studio lights; the player picks the better one, building a top 20 that fills one screen for a screenshot and can be dragged into order. Dark, warm kit-room look with soft shadows. Also called a football player sorter or head-to-head ranker.">
+<meta name="claude:search" content="A soccer ranking game with 29 defensive, central and attacking midfielders from Europe's top five leagues, as of December 2026. Two football shirts face off under soft studio lights; the player picks the better one, building a top 20 that fills one screen for a screenshot and can be dragged into order. Dark, warm kit-room look with soft shadows. Also called a football player sorter or head-to-head ranker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:wght@400;500;700;800&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap">
 <style>
 :root{--bg:#1b181b;--ink:#f6efe6;--soft:#b3a8a6;--cream:#f4e8d6;
@@ -121,29 +121,29 @@ const F=[
 ['valverde','Federico Valverde','VALVERDE',CM,'Real Madrid','Uruguay'],
 ['enzo','Enzo Fernández','ENZO',CM,'Manchester City','Argentina'],
 ['fermin','Fermín López','FERMÍN',AM,'Barcelona','Spain'],
+['cherki','Rayan Cherki','CHERKI',AM,'Manchester City','France'],
 ['odegaard','Martin Ødegaard','ØDEGAARD',AM,'Arsenal','Norway'],
 ['barrios','Pablo Barrios','BARRIOS',CM,'Atlético Madrid','Spain'],
 ['anderson','Elliot Anderson','ANDERSON',CM,'Manchester City','England'],
 ['bruno','Bruno Fernandes','B. FERNANDES',AM,'Manchester United','Portugal'],
+['rogers','Morgan Rogers','ROGERS',AM,'Chelsea','England'],
+['kimmich','Joshua Kimmich','KIMMICH',DM,'Bayern','Germany'],
 ['wirtz','Florian Wirtz','WIRTZ',AM,'Liverpool','Germany'],
 ['gross','Pascal Groß','GROSS',CM,'Brighton','Germany'],
 ['tchouameni','Aurélien Tchouaméni','TCHOUAMÉNI',DM,'Real Madrid','France'],
+['caicedo','Moisés Caicedo','CAICEDO',DM,'Chelsea','Ecuador'],
 ['guimaraes','Bruno Guimarães','BRUNO G.',CM,'Arsenal','Brazil'],
 ['pavlovic','Aleksandar Pavlović','PAVLOVIĆ',DM,'Bayern','Germany'],
 ['barella','Nicolò Barella','BARELLA',CM,'Inter','Italy'],
 ['mainoo','Kobbie Mainoo','MAINOO',CM,'Manchester United','England'],
 ['wharton','Adam Wharton','WHARTON',DM,'Crystal Palace','England'],
 ['manzambi','Johan Manzambi','MANZAMBI',CM,'Aston Villa','Switzerland'],
-['cherki','Rayan Cherki','CHERKI',AM,'Manchester City','France'],
-['rogers','Morgan Rogers','ROGERS',AM,'Chelsea','England'],
-['kimmich','Joshua Kimmich','KIMMICH',DM,'Bayern','Germany'],
 ['bouaddi','Ayyoub Bouaddi','BOUADDI',CM,'Manchester City','Morocco'],
 ['macallister','Alexis Mac Allister','MAC ALLISTER',CM,'Liverpool','Argentina'],
 ['tonali','Sandro Tonali','TONALI',CM,'Tottenham','Italy'],
 ['mctominay','Scott McTominay','McTOMINAY',CM,'Napoli','Scotland'],
 ['olmo','Dani Olmo','OLMO',AM,'Barcelona','Spain'],
 ['palmer','Cole Palmer','PALMER',AM,'Chelsea','England'],
-['caicedo','Moisés Caicedo','CAICEDO',DM,'Chelsea','Ecuador'],
 ['rabiot','Adrien Rabiot','RABIOT',CM,'Milan','France'],
 ['nmecha','Felix Nmecha','NMECHA',CM,'Dortmund','Germany'],
 ['dejong','Frenkie de Jong','F. DE JONG',CM,'Barcelona','Netherlands'],
@@ -157,9 +157,12 @@ const F=[
 ['maza','Ibrahim Maza','MAZA',AM,'Leverkusen','Algeria'],
 ['rieder','Fabian Rieder','RIEDER',AM,'Augsburg','Switzerland']
 ];
-const BASE=25,CUT=20,KEY='rankMidfielders2026',$=i=>document.getElementById(i);
+const BASE=29,CUT=20,KEY='rankMidfielders2026',$=i=>document.getElementById(i);
 const by=Object.fromEntries(F.map(f=>[f[0],f])),seed=Object.fromEntries(F.map((f,i)=>[f[0],i]));
-seed.manzambi=998; // joins last, so games already under way keep their picks
+seed.manzambi=998;
+// Brought back after some people had started: they join a game already under way last, so its picks still count
+const BACK=['caicedo','kimmich','cherki','rogers'],home=Object.fromEntries(BACK.map(i=>[i,seed[i]]));
+const reseed=()=>BACK.forEach((i,k)=>seed[i]=S.late&&S.late.includes(i)?999+k:home[i]);
 let S={mode:null,pool:F.slice(0,BASE).map(f=>f[0]),ans:[],order:null,worst:false,cutShort:false};
 const club=i=>K[by[i][4]];
 const glow=i=>G[by[i][4]]||'#6a5650';
@@ -206,18 +209,26 @@ addEventListener('resize',()=>{W=innerWidth;H=innerHeight;if(S.mode&&cur)names2(
 
 // ---- Ranking: start from the critics' order; a player climbs while you keep picking him
 function run(){
+  reseed();
+  if(S.given){ // a finished list plus newcomers: slot each one in, a few picks apiece
+    const L=[...S.given],q=S.pool.filter(i=>!L.includes(i));let k=0;
+    for(let i=0;i<q.length;i++){let lo=0,hi=L.length;
+      while(lo<hi){const m=(lo+hi)>>1;if(k>=S.ans.length)return{ask:[L[m],q[i]],i:L.length,so:L,rest:q.slice(i)};if(S.ans[k++]===q[i])hi=m;else lo=m+1}
+      L.splice(lo,0,q[i])}
+    return{so:L,rest:[]};
+  }
   const q=[...S.pool].sort((a,b)=>seed[a]-seed[b]),L=[];let k=0;
   for(let i=0;i<q.length;i++){let p=L.length;
     while(p>0){if(k>=S.ans.length)return{ask:[L[p-1],q[i]],p,L,so:[...L.slice(0,p),q[i],...L.slice(p)],rest:q.slice(i+1),i};if(S.ans[k++]===q[i])p--;else break}
     L.splice(p,0,q[i])}
   return{so:L,rest:[]};
 }
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,v:3}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,v:4}))}catch(e){}};
 let cur=null,was=[],view='';
 const show=v=>{for(const k of['start','play','end'])$(k).hidden=k!==v;if(view!==v){scrollTo(0,0);view=v}};
 function names2(){document.querySelectorAll('.half').forEach(h=>{const l=h.querySelector('.ln');l.style.fontSize=fit(l.textContent,W*.44,Math.min(H*.11,W*.08+16,92))+'px'})}
 
-function lobby(){
+function lobby(){reseed();
   show('start');cur=null;was=[];document.documentElement.style.background='';
   $('bench').innerHTML=F.slice(BASE).map(f=>`<button data-b="${f[0]}" aria-pressed="${S.pool.includes(f[0])}">${names(f)[1]}</button>`).join('');
   $('squad').innerHTML=[...S.pool].sort((a,b)=>seed[a]-seed[b]).map(i=>`<img src="${thumb(i,440)}" alt="${by[i][1]}, ${by[i][4]}">`).join('');
@@ -315,7 +326,7 @@ $('list').addEventListener('keydown',e=>{const d=e.key==='ArrowUp'?-1:e.key==='A
 const draw=()=>{save();S.mode?duel():lobby()};
 const undo=()=>{if(S.cutShort)S.cutShort=false;else if(S.ans.length)S.ans.pop();S.order=null;draw()};
 $('go').onclick=()=>{S={mode:'quick',pool:S.pool,ans:[],order:null,worst:false,cutShort:false};draw()};
-$('quit').onclick=$('again').onclick=()=>{S.mode=null;S.ans=[];S.order=null;S.cutShort=false;draw()};
+$('quit').onclick=$('again').onclick=()=>{S.mode=null;S.ans=[];S.order=null;S.cutShort=false;delete S.given;delete S.late;draw()};
 $('undo').onclick=$('back').onclick=undo;
 $('snap').onclick=snap;$('toedit').onclick=()=>$('edit').scrollIntoView();
 $('unpeek').onclick=()=>{$('peek').hidden=true;URL.revokeObjectURL($('pic').src);$('snap').focus()};
@@ -328,11 +339,20 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('My top 20 m
 addEventListener('keydown',e=>{if(!cur||e.repeat||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')pick(cur[0]);else if(e.key==='ArrowRight')pick(cur[1]);else if(e.key==='z')undo()});
 
 const ok=d=>d&&Array.isArray(d.ans)&&Array.isArray(d.pool)&&d.pool.length&&d.pool.every(i=>by[i]);
-const take=d=>{if(ok(d)){if(d.v!==3){const b=F.slice(0,BASE).map(f=>f[0]),done=d.mode&&Array.isArray(d.order);if(done){const o=d.order.filter(i=>b.includes(i));d.order=[...o,...b.filter(i=>!o.includes(i))]}else{d.mode=null;d.order=null}d.pool=b;d.ans=[];d.cutShort=!!done}S={mode:d.mode==='quick'?'quick':null,pool:d.pool,ans:d.mode==='quick'?d.ans:[],order:d.mode==='quick'?d.order:null,worst:!!d.worst,cutShort:!!d.cutShort}}};
+const take=d=>{if(!ok(d))return;
+  const b=F.slice(0,BASE).map(f=>f[0]),g=d.mode==='quick',done=g&&Array.isArray(d.order);
+  if(d.v!==4){
+    const add=b.filter(i=>!d.pool.includes(i)).sort((x,y)=>BACK.indexOf(x)-BACK.indexOf(y));
+    if(done&&add.length)d={mode:d.mode,given:d.order,pool:[...d.order,...add],ans:[],order:null,cutShort:false};
+    else if(d.v===3){d.pool=[...d.pool,...add];if(g)d.late=add}
+    else if(!done)d={mode:null,pool:b,ans:[]};
+  }
+  const q=d.mode==='quick';S={mode:q?'quick':null,pool:d.pool,ans:q?d.ans:[],order:q&&d.order||null,worst:!!d.worst,cutShort:!!d.cutShort};
+  if(q&&Array.isArray(d.given))S.given=d.given;if(q&&Array.isArray(d.late))S.late=d.late};
 try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 try{localStorage.removeItem(KEY+'-pics')}catch(e){}
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>({...S,v:3}));
+if(hot&&hot.snapshot)hot.snapshot(()=>({...S,v:4}));
 const boot=d=>{take(d);let up=false;const go=()=>{if(up)return;up=true;draw()};
   // shirts are painted with the web font, so wait for it briefly
   if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 40px "Sofia Sans Extra Condensed"','AÉØĆ1'),document.fonts.load('800 40px "Sofia Sans Semi Condensed"','AéØć1')]).then(go,go);setTimeout(go,1500)};

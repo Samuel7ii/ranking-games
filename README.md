@@ -1,6 +1,6 @@
 # Rank the midfielders
 
-A head-to-head game for ranking 25 midfielders from Europe's top five leagues (December 2026). Pick the better of two players each time and you end up with a top 20 that fits on one screen for a screenshot.
+A head-to-head game for ranking 29 midfielders from Europe's top five leagues (December 2026). Pick the better of two players each time and you end up with a top 20 that fits on one screen for a screenshot.
 
 ## Play
 
