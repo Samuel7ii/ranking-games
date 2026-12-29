@@ -211,7 +211,7 @@ cliff:()=>wrap(['#2f6f86','#f3b15e','#e8743a'],glo(100,150,50,'#fff0c4',1)+C(100
 miasma:()=>wrap(['#1a0f2e','#6a1f5a','#d8406a'],night(40,110,8)+glo(100,74,36,'#ffc2d8',.8)+C(100,74,18,'#ffe6ee')+woods(182,'#2a1038',5,50,104,17)+D('M0 184H200V300H0z','#4a1a52')+rep(6,i=>R(100-20+i*2,192+i*7,40-i*4,2.2,'#ffc2d8','rx="1" opacity=".5"'))+D('M0 252Q100 236 200 254V300H0z','#1a0b24')+D('M20 254L54 200 88 254z','#e8743a')+D('M54 200L88 254H64z','#a84420')+D('M46 254L54 220 62 254z','#ffd98a')+D('M120 254V222l24-18 24 18v32z','#120818')+R(138,226,12,12,'#ff7a5c')+glo(144,232,12,'#ff7a5c',.7)+[[40,190,90],[140,204,100],[90,232,110]].map(([x,y,q])=>`<ellipse cx="${x}" cy="${y}" rx="${q}" ry="8" fill="#ffb0d0" opacity=".26" filter="url(#s)"/>`).join('')),
 };
 
-// id, title, year, seen already (0: still on the list to watch). In starting order.
+// id, title, year, seen already (0: still on the list to watch). The game shuffles them each time.
 const F=[['everything','You Can See Everything',2026,1],['invite','The Invite',2026,1],['odyssey','The Odyssey',2026,1],['mother','Your Mother Your Mother Your Mother',2026,1],['obsession','Obsession',2026,1],['dune','Dune: Part Three',2026,1],['hailmary','Project Hail Mary',2026,1],['drama','The Drama',2026,1],['werwulf','Werwulf',2026,1],['primetime','Primetime',2026,1],['tony','Tony',2026,1],['tiger','Paper Tiger',2026,1],['brandnew','Spider-Man: Brand New Day',2026,1],['disclosure','Disclosure Day',2026,1],['clayface','Clayface',2026,1],['bride','The Bride!',2026,1],['emily','Finding Emily',2026,1],['pickpocket','The Only Living Pickpocket in New York',2026,1],['pizza','Pizza Movie',2026,1],['backrooms','Backrooms',2026,1],['debut','The Debut',2026,1],['killing','How to Make a Killing',2026,1],['reckoning','The Social Reckoning',2026,1],['rocky','I Play Rocky',2026,1],['doomsday','Avengers: Doomsday',2026,1],['oak','The End of Oak Street',2026,1],['supergirl','Supergirl',2026,1],['reaping','The Hunger Games: Sunrise on the Reaping',2026,1],['passenger','Passenger',2026,1],
 ['digger','Digger',2026,0],['horse','Wild Horse Nine',2026,0],['wicker','Wicker',2026,0],['boosters','I Love Boosters',2026,0],['whalefall','Whalefall',2026,0],['onenight','One Night Only',2026,0],['fighter','Street Fighter',2026,0],['dogstars','The Dog Stars',2026,0],['fjord','Fjord',2026,0],['ebenezer','Ebenezer',2026,0],['clubkid','Club Kid',2026,0],['resident','Resident Evil',2026,0],['bola','La Bola Negra',2026,0],['killyou','They Will Kill You',2026,0],['michael','Michael',2026,0],['wildwood','Wildwood',2026,0],['coyote','Coyote vs. Acme',2026,0],['masters','Masters of the Universe',2026,0],['cliff','The Further Mis-Adventures of Cliff Booth',2026,0],['miasma','Teenage Sex and Death at Camp Miasma',2026,0]];
 const KEY='movieNight2026',TOP=20,$=i=>document.getElementById(i),N=F.length,by=Object.fromEntries(F.map(f=>[f[0],f])),seed=Object.fromEntries(F.map((f,i)=>[f[0],i]));
@@ -239,18 +239,20 @@ let sw=0,sh=0;
 function hang(){const c=$('stage'),w=innerWidth,h=c.offsetHeight||innerHeight;if(w===sw&&Math.abs(h-sh)<2)return;sw=w;sh=h;const r=Math.min(2,devicePixelRatio||1);c.width=w*r;c.height=h*r;const g=c.getContext('2d');wall(g,c.width,c.height,r)}
 addEventListener('resize',()=>{hang();if(S.view==='end')shot()});
 
-// ---- Ranking. L is the list so far, best first. A new film climbs from its starting place, or, off the
-// list still to watch, is slotted in by halves. Undo steps back through H.
+// ---- Ranking. L is the list so far, best first. Films come up in a random order
+// and each is slotted in by halves. Undo steps back through H.
 let S,H=[];
-const fresh=()=>({view:'start',L:[],q:F.map(f=>f[0]),cur:null,later:[],worst:false});
+const mix=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({view:'start',L:[],q:mix(F.map(f=>f[0])),cur:null,later:[],worst:false});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,H:H.slice(-60)}))}catch(e){}};
 const step=()=>{H.push(JSON.stringify(S));if(H.length>200)H.shift()};
 const rated=i=>!!by[i][3];
+const middle=(a,b)=>{const n=b-a,k=n>5?n*.16:0;return Math.min(b-1,Math.max(a,Math.floor(a+n/2+(Math.random()*2-1)*k)))};
 function settle(){ // moves on until there is something to ask
   for(;;){
     const c=S.cur;
-    if(!c){if(!S.q.length){S.view='end';return}const id=S.q.shift();S.cur=rated(id)?{id,p:S.L.length}:{id,lo:0,hi:S.L.length};continue}
-    const at=c.lo==null?(c.p>0?c.p-1:-1):(c.lo<c.hi?(c.lo+c.hi)>>1:-1);
+    if(!c){if(!S.q.length){S.view='end';return}const id=S.q.shift();S.cur={id,lo:0,hi:S.L.length};continue}
+    const at=c.lo==null?(c.p>0?c.p-1:-1):(c.lo<c.hi?middle(c.lo,c.hi):-1);
     if(at<0){S.L.splice(c.lo==null?c.p:c.lo,0,c.id);S.cur=null;continue}
     S.at=at;return;
   }
@@ -314,7 +316,7 @@ $('undo').onclick=$('back').onclick=undo;
 $('flip').onclick=()=>pick(sides[Math.random()*2|0]);
 // Leaving early: films not placed yet keep their starting order at the end; unseen watchlist films wait below
 $('stop').onclick=()=>{step();const c=S.cur;if(c)S.q.unshift(c.id);S.cur=null;if(c&&c.lo==null&&c.p<S.L.length){S.L.splice(c.p,0,c.id);S.q.shift()}
-  S.L.push(...S.q.filter(rated));S.later.push(...S.q.filter(i=>!rated(i)));S.q=[];S.view='end';draw()};
+  S.q.sort((a,b)=>seed[a]-seed[b]);S.L.push(...S.q.filter(rated));S.later.push(...S.q.filter(i=>!rated(i)));S.q=[];S.view='end';draw()};
 $('two').onclick=e=>{const n=e.target.closest('[data-no]'),b=e.target.closest('[data-i]'),c=e.target.closest('[data-pic]');if(c)choose(c.dataset.pic);else if(n)unseen(n.dataset.no);else if(b)pick(b.dataset.i)};
 $('later').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;step();const id=b.dataset.seen;S.later=S.later.filter(i=>i!==id);S.cur={id,lo:0,hi:S.L.length};S.view='play';settle();draw()};
 $('order').onclick=()=>{S.worst=!S.worst;save();build()};
@@ -443,7 +445,7 @@ addEventListener('paste',e=>{const a=document.activeElement,h=a&&a.closest&&a.cl
 const ok=d=>{if(!d||!d.S)return false;const s=d.S,l=[s.L,s.q,s.later];if(!l.every(Array.isArray))return false;const a=[...l.flat(),...(s.cur?[s.cur.id]:[])];return a.length===N&&new Set(a).size===N&&a.every(i=>by[i])&&['start','play','end'].includes(s.view)};
 S=fresh();
 function refit(d){try{const s=d.S,on=i=>by[i];if(!Array.isArray(s.L)||!Array.isArray(s.later)||s.view==='start')return null;
-  const L=[...new Set(s.L.filter(on))],later=[...new Set(s.later.filter(i=>on(i)&&!L.includes(i)))];S={...fresh(),view:'play',L,later,q:F.map(f=>f[0]).filter(i=>!L.includes(i)&&!later.includes(i))};H=[];settle();return true}catch(e){S=fresh();return null}}
+  const L=[...new Set(s.L.filter(on))],later=[...new Set(s.later.filter(i=>on(i)&&!L.includes(i)))];S={...fresh(),view:'play',L,later,q:mix(F.map(f=>f[0]).filter(i=>!L.includes(i)&&!later.includes(i)))};H=[];settle();return true}catch(e){S=fresh();return null}}
 const take=d=>{if(d&&d.S&&!ok(d))return refit(d);if(ok(d)){S=d.S;H=Array.isArray(d.H)?d.H:[]}};
 try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 async function regrade(){let v;try{v=localStorage.getItem(KEY+'-grade')}catch(e){return}if(v==='1')return;const k=Object.keys(P);
