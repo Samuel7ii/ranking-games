@@ -67,18 +67,21 @@ button:disabled{opacity:.35;cursor:default}
 </section>
 
 <style>
-#shot{height:100vh;height:100svh;min-height:500px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:0 12px 12px;background:var(--grain),radial-gradient(130% 60% at 50% -8%,var(--g),#0000 100%),#161316;--row:calc((100svh - 74px)/20 - 3px)}
+#shot{height:100vh;height:100svh;min-height:500px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:0 12px 10px;background:var(--grain),radial-gradient(130% 60% at 50% -8%,var(--g),#0000 100%),#161316;--row:calc((100svh - 130px)/20 - 3px)}
 #shot h2{font-size:32px;padding:14px 4px 0;text-align:center}
 #rest{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(20,minmax(0,1fr));gap:3px}
 #rest li{display:grid;grid-template-columns:1.35em calc(var(--row)*1.04) auto minmax(0,1fr);align-items:center;gap:10px;padding:0 12px 0 4px;border-radius:9px;font-size:calc(var(--row)*.66);background:linear-gradient(90deg,var(--t),#ffffff0b 78%);box-shadow:0 1px 0 #ffffff12 inset,0 3px 8px -3px #0008}
 #rest .n{text-align:right;color:#ffffffc9;font-variant-numeric:tabular-nums}
 #rest img{height:calc(var(--row)*.98);aspect-ratio:1;display:block;filter:drop-shadow(0 3px 3px #0008)}
 #rest .x{white-space:nowrap}#rest small{font-size:14px;color:#ffffffb5;text-align:right;white-space:nowrap}
-@media(min-aspect-ratio:1/1){#shot{gap:18px;padding:0 max(28px,calc(50vw - 640px)) 26px;--row:calc((100svh - 130px)/10 - 7px)}
+@media(min-aspect-ratio:1/1){#shot{gap:18px;padding:0 max(28px,calc(50vw - 640px)) 26px;--row:calc((100svh - 196px)/10 - 7px)}
  #shot h2{font-size:clamp(34px,6.4svh,56px);padding-top:22px}
  #rest{grid-template-rows:repeat(10,minmax(0,1fr));grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}
  #rest li{gap:14px;padding:0 18px 0 8px;border-radius:12px;font-size:calc(var(--row)*.5)}#rest small{font-size:16px}}
-#toast{position:fixed;z-index:9;left:50%;bottom:20px;transform:translateX(-50%);background:linear-gradient(#fff8ec,#ecdcc4);color:#2a2224;font-weight:700;padding:10px 18px;border-radius:14px;box-shadow:0 14px 34px -6px #000c;white-space:nowrap;font-size:15px}
+.acts{display:flex;justify-content:center;gap:6px}
+.acts .main{font-size:18px;padding:8px 26px;min-height:46px;border-radius:14px}
+#peek{position:fixed;inset:0;z-index:9;background:#100e10f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+#peek img{max-width:100%;max-height:calc(100svh - 150px);border-radius:14px;box-shadow:0 24px 60px #000}#peek p{margin:0}
 #edit{padding:44px 16px 18px;text-align:center}#edit h2{font-size:clamp(34px,6vw,48px)}#edit p{color:var(--soft);margin:8px auto 8px;max-width:46ch}
 .tools{display:flex;flex-wrap:wrap;justify-content:center}
 #list{list-style:none;margin:10px auto 60px;padding:0 12px;max-width:760px;display:grid;gap:7px}
@@ -92,11 +95,11 @@ button:disabled{opacity:.35;cursor:default}
 #list li.cut{margin-top:58px}#list li.cut::before{content:attr(data-cut);position:absolute;left:4px;top:-42px;color:var(--soft);font-weight:500;font-size:20px}
 </style>
 <section id="end" hidden>
- <div id="shot"><h2 class="x">My top 20 midfielders</h2><ol id="rest"></ol></div>
+ <div id="shot"><h2 class="x">My top 20 midfielders</h2><ol id="rest"></ol><div class="acts"><button class="main" id="snap">Save as picture</button><button id="toedit">Change the order</button></div></div>
  <div id="edit"><h2 class="x">Change the order</h2><p id="upset"></p><p>Drag anyone up or down and the top 20 above updates.</p><div class="tools"><button id="copy">Copy top 20</button><button id="order"></button><button id="back">Back to picks</button><button id="again">Play again</button></div></div>
  <ol id="list"></ol>
 </section>
-<div id="toast" role="status" hidden>Screenshot this. Scroll down to edit.</div>
+<div id="peek" role="dialog" aria-label="Picture of your list" hidden><img id="pic" alt="Your top 20 midfielders"><p>Press and hold the picture, or right-click it, to save it.</p><button class="main" id="unpeek">Done</button></div>
 
 <script>
 {
@@ -234,9 +237,44 @@ function duel(){
   $('undo').disabled=!S.ans.length;
 }
 function pick(id){if(!cur)return;S.ans.push(id);S.order=null;duel()}
-function finish(){
-  const first=view!=='end';show('end');cur=null;was=[];build();
-  if(first){$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2600)}
+function finish(){show('end');cur=null;was=[];build()}
+// Draws the finished list as a phone-sized picture, 1080 x 1920, with no buttons in it
+async function picture(){
+  if(document.fonts)await Promise.all(['800','500'].map(w=>document.fonts.load(w+' 40px '+TEXT,'AéØć1'))).catch(()=>{});
+  const c=document.createElement('canvas'),g=c.getContext('2d'),w=c.width=1080,h=c.height=1920;
+  const box=(x,y,a,b,q)=>{g.beginPath();g.moveTo(x+q,y);g.arcTo(x+a,y,x+a,y+b,q);g.arcTo(x+a,y+b,x,y+b,q);g.arcTo(x,y+b,x,y,q);g.arcTo(x,y,x+a,y,q);g.closePath()};
+  const top=S.order.slice(0,CUT),t=glow(top[0]);
+  g.fillStyle='#161316';g.fillRect(0,0,w,h);
+  const l=g.createRadialGradient(540,-60,0,540,-60,1250);l.addColorStop(0,t);l.addColorStop(1,t+'00');g.fillStyle=l;g.fillRect(0,0,w,h);
+  g.textBaseline='middle';g.fillStyle='#f6efe6';g.textAlign='center';g.font='800 92px '+TEXT;g.fillText('My top 20 midfielders',540,118);
+  top.forEach((id,i)=>{const y=204+i*84,f=by[id],k=glow(id);
+    g.save();g.shadowColor='#0008';g.shadowBlur=16;g.shadowOffsetY=6;box(36,y,1008,75,20);g.fillStyle='#262226';g.fill();g.restore();
+    const b=g.createLinearGradient(36,0,1044,0);b.addColorStop(0,k);b.addColorStop(.8,k+'14');b.addColorStop(1,k+'0a');box(36,y,1008,75,20);g.fillStyle=b;g.fill();
+    g.lineWidth=1.5;g.strokeStyle='#ffffff14';g.stroke();
+    g.textAlign='right';g.fillStyle='#ffffffd0';g.font='800 48px '+TEXT;g.fillText(i+1,112,y+40);
+    const m=document.createElement('canvas');m.width=m.height=220;paint(m,id);g.save();g.shadowColor='#0009';g.shadowBlur=8;g.shadowOffsetY=5;g.drawImage(m,132,y+1,73,73);g.restore();
+    g.textAlign='left';g.fillStyle='#f6efe6';g.font='800 50px '+TEXT;g.fillText(names(f)[1],228,y+40);
+    g.textAlign='right';g.fillStyle='#ffffffc4';g.font='500 34px '+TEXT;g.fillText(f[4],1018,y+40)});
+  return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+async function snap(){
+  const b=$('snap'),say=t=>{b.textContent=t;setTimeout(()=>b.textContent='Save as picture',1800)},name='my-top-20-midfielders.png';
+  let blob;try{blob=await picture()}catch(e){}
+  if(!blob)return say("Couldn't make it");
+  const peek=()=>{$('pic').src=URL.createObjectURL(blob);$('peek').hidden=false;$('unpeek').focus()};
+  if(window.claude&&window.claude.use){ // opened inside Claude
+    const d=await Promise.race([window.claude.use('downloads'),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null);
+    if(!d)return peek();
+    try{await d.save({filename:name,data:blob});say('Saved')}catch(e){peek()}
+    return;
+  }
+  const file=new File([blob],name,{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')peek()}
+    return;
+  }
+  if(matchMedia('(pointer:coarse)').matches)return peek();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say('Saved');
 }
 function champ(){
   const o=S.order;
@@ -279,6 +317,8 @@ const undo=()=>{if(S.cutShort)S.cutShort=false;else if(S.ans.length)S.ans.pop();
 $('go').onclick=()=>{S={mode:'quick',pool:S.pool,ans:[],order:null,worst:false,cutShort:false};draw()};
 $('quit').onclick=$('again').onclick=()=>{S.mode=null;S.ans=[];S.order=null;S.cutShort=false;draw()};
 $('undo').onclick=$('back').onclick=undo;
+$('snap').onclick=snap;$('toedit').onclick=()=>$('edit').scrollIntoView();
+$('unpeek').onclick=()=>{$('peek').hidden=true;URL.revokeObjectURL($('pic').src);$('snap').focus()};
 $('flip').onclick=()=>cur&&pick(cur[Math.random()*2|0]);
 $('stop').onclick=()=>{S.cutShort=true;S.order=null;draw()};
 $('halves').onclick=e=>{const b=e.target.closest('.half');if(b)pick(b.dataset.i)};

@@ -7,6 +7,7 @@ A head-to-head game for ranking 25 midfielders from Europe's top five leagues (D
 Open `index.html` in a browser. There is nothing to install. The fonts load from Google Fonts, so it looks best online.
 
 - Click a player to pick him, or use the left and right arrow keys. `Z` undoes a pick.
+- **Save as picture** on the finished list gives you a clean, phone-sized image of your top 20.
 - **Skip to my list** ends the picks early so you can drag players into order yourself.
 - Tap a name on the bench to add him to the pool.
 
