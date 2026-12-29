@@ -374,7 +374,7 @@ async function regrade(){let v;try{v=localStorage.getItem(KEY+'-grade')}catch(e)
 const fileName=i=>by[i][1].replace(/[^\w\s.'-]/g,'').trim();
 async function posters(){
   const q=[...new Set(['odyssey','obsession','hailmary','tony','dune','everything',...sides,...F.map(f=>f[0])])].filter(i=>by[i]&&!P[i]);
-  const one=async()=>{for(let i;i=q.shift();){try{const a=await fetch('posters/'+encodeURIComponent(fileName(i))+'.jpg');if(!a.ok)continue;W[i]=await shrink(await a.blob());if(P[i])continue;
+  const one=async()=>{for(let i;i=q.shift();){try{const a=await fetch('posters/'+encodeURIComponent(fileName(i))+'.jpg?v='+Math.floor(Date.now()/6e5));if(!a.ok)continue;W[i]=await shrink(await a.blob());if(P[i])continue;
     document.querySelectorAll(`.po[data-w="${i}"],[data-w="${i}"] .po`).forEach(e=>{e.classList.add('mine');e.querySelector('img').src=W[i]})}catch(e){}}};
   await Promise.all([1,2,3,4,5].map(one));
 }
